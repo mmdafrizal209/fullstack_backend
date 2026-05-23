@@ -4,9 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class PostController extends Controller
+class PostController extends Controller implements HasMiddleware
 {
+    public static function middleware()
+    {
+        return [
+            new Middleware('auth:sanctum', except: ['index', 'show'])
+        ];
+    }
+
     public function index()
     {
         return Post::all();
@@ -18,7 +27,8 @@ class PostController extends Controller
             'title' => 'required|max:255',
             'body' => 'required'
         ]);
-        $post = Post::create($validate);
+
+        $post = $request->user()->posts()->create($validate);
         return $post;
     }
 
